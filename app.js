@@ -177,7 +177,7 @@
 
   function tableRows(result, playerCount) {
     const topCut = result.top_cut;
-    const rows = [`<tr class="group-row"><th colspan="3" scope="colgroup">Top ${topCut}</th></tr>`];
+    const rows = [`<tr class="group-row"><th colspan="3" scope="colgroup">Prijsplekken</th></tr>`];
 
     result.top_prizes.forEach((prize, index) => {
       rows.push(`
@@ -214,7 +214,10 @@
         const mergedText = division.merged.length
           ? `, waarvan ${division.merged.map((from) => `${from.players} ${from.label}`).join(" en ")}`
           : "";
-        const meta = `${plural(division.players, "speler", "spelers")}${mergedText}. ${result.total_out.boosters} boosters en ${result.total_out.prize_packs} prijspakketten.`;
+        const cupText = division.cup_top_cut === null
+          ? ""
+          : division.cup_top_cut > 0 ? ` Cup-top-cut: top ${division.cup_top_cut}.` : " Cup zonder top-cut.";
+        const meta = `${plural(division.players, "speler", "spelers")}${mergedText}. ${result.total_out.boosters} boosters en ${result.total_out.prize_packs} prijspakketten.${cupText}`;
         const id = `table-${division.key}`;
         return `
           <section class="panel" aria-labelledby="${id}">
@@ -250,9 +253,9 @@
         messages.push(`${prefix}maar ${plural(division.players, "speler", "spelers")}. Een divisie heeft er minimaal ${calculator.MIN_PLAYERS} nodig.`);
       }
       if (result.top_total.boosters === 0 && division.players > result.top_cut) {
-        messages.push(`${prefix}de top ${result.top_cut} krijgt geen boosters: het hele budget gaat naar deelnameprijzen. Verlaag de deelnameprijs.`);
+        messages.push(`${prefix}de prijsplekken krijgen geen boosters: het hele budget gaat naar deelnameprijzen. Verlaag de deelnameprijs.`);
       } else if (result.non_top_players > 0 && result.top_prizes[result.top_cut - 1].boosters < result.all_prizes[result.top_cut].boosters) {
-        messages.push(`${prefix}plek ${result.top_cut} krijgt minder boosters dan een deelnemer buiten de top-cut.`);
+        messages.push(`${prefix}plek ${result.top_cut} krijgt minder boosters dan een deelnemer buiten de prijsplekken.`);
       }
     }
 
@@ -278,12 +281,17 @@
   // Disable top-cut fields of divisions that play up, and show the automatic value as placeholder.
   function updateTopCutFields(counts) {
     const groups = counts ? calculator.groupDivisions(counts) : [];
+    const isCup = $("#is-cup").checked;
+    form.classList.toggle("is-cup", isCup);
     for (const { key, label } of calculator.DIVISIONS) {
       const input = $(`#top-cut-${key}`);
       const group = groups.find((item) => item.key === key);
+      const cupTopCut = group && isCup ? calculator.getCupTopCut(group.players) : 0;
+      const autoTopCut = group ? (cupTopCut || calculator.getTopCut(group.players)) : null;
       input.disabled = Boolean(counts) && !group;
-      input.placeholder = group ? String(calculator.getTopCut(group.players)) : "–";
+      input.placeholder = group ? String(autoTopCut) : "–";
       input.title = input.disabled ? `${label} speelt mee in een hogere divisie` : "";
+      $(`#cup-cut-${key}`).textContent = !group ? "–" : cupTopCut ? `Top ${cupTopCut}` : "Geen";
     }
     return groups;
   }
@@ -409,6 +417,7 @@
         boosterCost: inputs.boosterCost,
         participationBoosters: inputs.participationBoosters,
         prizePackMode: inputs.prizePackMode,
+        isCup: $("#is-cup").checked,
       }
     );
 

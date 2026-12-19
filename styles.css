@@ -324,6 +324,40 @@ select:focus-visible {
   box-shadow: 0 0 0 3px var(--bad-soft);
 }
 
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--primary);
+  flex: none;
+}
+
+.check > span {
+  display: grid;
+  gap: 2px;
+}
+
+.cup-cell {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: var(--radius-small);
+  background: var(--gold-soft);
+  font-weight: 700;
+}
+
+form:not(.is-cup) .cup-only {
+  display: none;
+}
+
 /* Results */
 
 .results {

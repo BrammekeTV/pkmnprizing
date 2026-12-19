@@ -9,12 +9,13 @@ De website draait op GitHub Pages vanaf de root van `main`. Lokaal gebruiken kan
 1. **Divisies.** Masters, Seniors en Juniors krijgen elk een eigen prijzenpot. Een divisie met minder dan 6 spelers wordt samengevoegd volgens het Play! Pokémon Tournament Rules Handbook (rev. 1 september 2026, §5.2.1 Age-Combined Play): eerst Juniors bij Seniors, daarna (als dat nog te weinig is) bij Masters; Seniors bij Masters; en als alleen Masters te klein is, Masters bij Seniors. Samengevoegde divisies delen één prijzenpot. Alle stappen hieronder gelden per (samengevoegde) divisie.
 2. **Budget.** Omzet is spelers × inleggeld. Met de doel-marge volgt hoeveel je aan boosters mag uitgeven, en dus hoeveel boosters er uitgaan.
 3. **Deelnameprijzen.** Iedere speler buiten de top-cut krijgt het ingestelde aantal boosters.
-4. **Top-cut.** De overige boosters gaan naar de top-cut, verdeeld met vaste gewichten (1e krijgt het meest). Zonder eigen invoer is de top-cut 4 tot en met 32 spelers, 6 tot en met 64 en daarboven 8.
+4. **Prijsplekken.** De overige boosters gaan naar de prijsplekken, verdeeld met vaste gewichten (1e krijgt het meest). Zonder eigen invoer zijn dat er 4 tot en met 32 spelers, 6 tot en met 64 en daarboven 8. Bij een League Cup volgen de prijsplekken de top-cut (zie hieronder) als die er is.
 5. **Prijspakketten.** Per plek, afgeleid van de boosters van die plek:
    - *1 per persoon*: iedere plek 1 pakket
    - *Helft van de boosters*: 10 boosters geeft 5 pakketten (oneven naar boven afgerond)
    - *Gelijk aan de boosters*: 10 boosters geeft 10 pakketten
-6. **Controle.** De totale marge wordt vergeleken met je minimum en maximum.
+6. **League Cup.** Met het vinkje *League Cup* toont de tool per divisie de top-cut volgens het Tournament Rules Handbook (rev. 1 september 2026, §5.5.6.1, Variant #3 "TCG Single Day"): geen top-cut bij 4–8 spelers, top 4 bij 9–20 en top 8 bij 21 of meer.
+7. **Controle.** De totale marge wordt vergeleken met je minimum en maximum.
 
 ## Bestanden
 

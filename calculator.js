@@ -3,9 +3,9 @@
   const DEFAULT_BOOSTER_COST_EUR = 5.0;
   const PRIZE_PACK_COST_EUR = 0.0;
   const DEFAULT_PARTICIPATION_BOOSTERS = 1;
-  const DEFAULT_TARGET_MARGIN = 0.3;
-  const DEFAULT_MIN_MARGIN = 0.3;
-  const DEFAULT_MAX_MARGIN = 0.4;
+  const DEFAULT_TARGET_MARGIN = 0.15;
+  const DEFAULT_MIN_MARGIN = 0.1;
+  const DEFAULT_MAX_MARGIN = 0.3;
 
   const PRIZE_PACK_MODES = {
     per_player: "1 per persoon",
@@ -19,6 +19,19 @@
     6: [14, 8, 7, 7, 5, 5],
     8: [14, 8, 7, 7, 5, 5, 4, 4],
   };
+
+  // Single-elimination top cut of a TCG League Cup: Tournament Rules Handbook
+  // (rev. 1 Sept 2026), 5.5.6.1, Variant #3 "TCG Single Day".
+  // 4–8 players: none; 9–20: 2 rounds (top 4); 21+: 3 rounds (top 8).
+  function getCupTopCut(playerCount) {
+    if (playerCount <= 8) {
+      return 0;
+    }
+    if (playerCount <= 20) {
+      return 4;
+    }
+    return 8;
+  }
 
   function getTopCut(playerCount) {
     if (playerCount <= 32) {
@@ -214,9 +227,12 @@
     const topCuts = options.topCuts ?? {};
     const divisions = groupDivisions(counts).map((group) => {
       const override = Number.parseInt(topCuts[group.key], 10);
-      const topCut = Number.isInteger(override) && override >= 1 ? override : getTopCut(group.players);
+      const cupTopCut = options.isCup ? getCupTopCut(group.players) : null;
+      const autoTopCut = cupTopCut ? cupTopCut : getTopCut(group.players);
+      const topCut = Number.isInteger(override) && override >= 1 ? override : autoTopCut;
       return {
         ...group,
+        cup_top_cut: cupTopCut,
         top_cut_auto: !(Number.isInteger(override) && override >= 1),
         result: computeWithMargin(group.players, entryFee, targetMargin, minMargin, maxMargin, { ...options, topCut }),
       };
@@ -258,6 +274,7 @@
     PRIZE_PACK_MODES,
     DEFAULT_PRIZE_PACK_MODE,
     getTopCut,
+    getCupTopCut,
     apportion,
     prizePacksForBoosters,
     computeWithMargin,
