@@ -7,9 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261219">
-  <script src="calculator.js?v=20261219" defer></script>
-  <script src="app.js?v=20261219" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261219b">
+  <script src="calculator.js?v=20261219b" defer></script>
+  <script src="tom.js?v=20261219b" defer></script>
+  <script src="app.js?v=20261219b" defer></script>
 </head>
 <body>
   <header class="app-header">
@@ -160,6 +161,20 @@
         <div id="division-tables" class="division-tables"></div>
       </div>
     </section>
+
+    <aside class="panel tom" id="tom-panel" aria-labelledby="tom-heading">
+      <div class="panel-head">
+        <h2 id="tom-heading" class="panel-title">Spelers uit TOM</h2>
+        <button type="button" id="tom-clear" class="button quiet small" hidden>Wissen</button>
+      </div>
+      <label class="dropzone" id="tom-drop">
+        <input id="tom-file" type="file" accept=".tdf,.xml" class="sr-only">
+        <span class="dropzone-title" id="tom-drop-title">Upload je TOM-bestand</span>
+        <span class="hint" id="tom-drop-hint">Sleep het .tdf-bestand hierheen of klik om te kiezen. Sla het op in TOM na de laatste Swiss-ronde.</span>
+      </label>
+      <div id="tom-summary" class="tom-summary" hidden></div>
+      <div id="tom-lists"></div>
+    </aside>
   </main>
 </body>
 </html>

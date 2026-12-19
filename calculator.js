@@ -227,7 +227,7 @@
     const topCuts = options.topCuts ?? {};
     const divisions = groupDivisions(counts).map((group) => {
       const override = Number.parseInt(topCuts[group.key], 10);
-      const cupTopCut = options.isCup ? getCupTopCut(group.players) : null;
+      const cupTopCut = options.isCup ? getCupTopCut(group.own) : null;
       const autoTopCut = cupTopCut ? cupTopCut : getTopCut(group.players);
       const topCut = Number.isInteger(override) && override >= 1 ? override : autoTopCut;
       return {

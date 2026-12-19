@@ -390,6 +390,131 @@
     resultsBody.classList.toggle("is-stale", hasRendered);
   }
 
+  // ---- TOM file -------------------------------------------------------
+
+  let tournament = null;
+  let tomFileName = "";
+  const tom = window.tomFile;
+
+  function prizeText(prize) {
+    if (!prize) {
+      return "–";
+    }
+    return `${plural(prize.boosters, "booster", "boosters")}<small>${plural(prize.prize_packs, "prijspakket", "prijspakketten")}</small>`;
+  }
+
+  function renderTom(data, inputs) {
+    const lists = $("#tom-lists");
+    const summary = $("#tom-summary");
+    const drop = $("#tom-drop");
+    $("#tom-clear").hidden = !tournament;
+    drop.classList.toggle("is-loaded", Boolean(tournament));
+    if (!tournament) {
+      $("#tom-drop-title").textContent = "Upload je TOM-bestand";
+      $("#tom-drop-hint").textContent = "Sleep het .tdf-bestand hierheen of klik om te kiezen. Sla het op in TOM na de laatste Swiss-ronde.";
+      summary.hidden = true;
+      lists.innerHTML = "";
+      return;
+    }
+
+    $("#tom-drop-title").textContent = tournament.name || tomFileName;
+    $("#tom-drop-hint").textContent = `${tournament.startdate} · klik of sleep om een nieuwer bestand te laden`;
+
+    const groups = data ? data.divisions : [];
+    const analysis = tom.analyse(tournament, {
+      groups,
+      isCup: Boolean(inputs?.isCup),
+      getCupTopCut: calculator.getCupTopCut,
+    });
+
+    const lines = [];
+    const labels = Object.fromEntries(calculator.DIVISIONS.map((division) => [division.key, division.label]));
+    for (const division of Object.values(analysis.divisions)) {
+      if (!division.count) {
+        continue;
+      }
+      const top = division.top;
+      const state = top.cut === 0
+        ? "geen top-cut, alles is definitief"
+        : top.finished ? `top ${top.cut} gespeeld` : top.started ? `top ${top.cut} is bezig` : `top ${top.cut} nog spelen`;
+      lines.push(`<span><strong>${labels[division.key]}</strong>: ${plural(division.count, "speler", "spelers")}, ${state}</span>`);
+    }
+    if (analysis.unplayed > 0) {
+      lines.push(`<span class="warn">Er staan nog ${plural(analysis.unplayed, "Swiss-wedstrijd", "Swiss-wedstrijden")} open. Laad het bestand opnieuw als de ronde klaar is.</span>`);
+    }
+    const mismatch = data && calculator.DIVISIONS.some(({ key }) => (inputs.counts[key] ?? 0) !== analysis.counts[key]);
+    if (mismatch) {
+      lines.push(`<span class="warn">De spelersaantallen links wijken af van het bestand. <button type="button" class="button quiet small" id="tom-apply">Overnemen</button></span>`);
+    }
+    summary.innerHTML = lines.join("");
+    summary.hidden = false;
+
+    if (!data || mismatch) {
+      lists.innerHTML = "";
+      return;
+    }
+
+    lists.innerHTML = analysis.prizeGroups
+      .map((group) => {
+        const division = data.divisions.find((item) => item.key === group.key);
+        const showTags = division.merged.length > 0;
+        let place = 0;
+        const items = group.rows.map((row) => {
+          const tag = showTags && row.division !== group.key ? `<span class="tag">${labels[row.division]}</span>` : "";
+          const record = `<span class="meta">${row.record} in Swiss</span>`;
+          if (row.dropped) {
+            return `<li class="dropped"><span class="place">–</span><span class="who"><span class="name">${escapeHtml(row.name)}${tag}</span>${record}</span><span class="prize">Gestopt</span></li>`;
+          }
+          place += 1;
+          const prize = division.result.all_prizes[place - 1];
+          const classes = [row.topCut ? "cut" : "", row.pending ? "pending" : ""].join(" ").trim();
+          const placeText = row.pending ? "TC" : `${place}e`;
+          const prizeHtml = row.pending ? "Na top-cut" : prizeText(prize);
+          return `<li class="${classes}"><span class="place">${placeText}</span><span class="who"><span class="name">${escapeHtml(row.name)}${tag}</span>${record}</span><span class="prize">${prizeHtml}</span></li>`;
+        });
+        return `
+          <section class="tom-group">
+            <h3>${division.label}</h3>
+            <ol class="tom-list">${items.join("")}</ol>
+          </section>`;
+      })
+      .join("");
+  }
+
+  function applyTomCounts() {
+    if (!tournament) {
+      return;
+    }
+    const counts = {};
+    for (const player of tournament.players.values()) {
+      counts[player.division] = (counts[player.division] ?? 0) + 1;
+    }
+    for (const { key } of calculator.DIVISIONS) {
+      $(`#players-${key}`).value = String(counts[key] ?? 0);
+    }
+    calculateAndRender();
+  }
+
+  async function loadTomFile(file) {
+    if (!file) {
+      return;
+    }
+    try {
+      const textContent = await file.text();
+      const parsed = tom.parse(new DOMParser().parseFromString(textContent, "application/xml"));
+      if (parsed.players.size === 0) {
+        throw new Error("Dit TOM-bestand heeft nog geen spelers.");
+      }
+      tournament = parsed;
+      tomFileName = file.name;
+      $("#is-cup").checked = parsed.hasTopCutFormat;
+      hideBanner();
+      applyTomCounts();
+    } catch (error) {
+      showBanner(error.message || "Dit bestand kon niet gelezen worden.", "error");
+    }
+  }
+
   function calculateAndRender() {
     hideBanner();
     clearInvalid();
@@ -403,6 +528,7 @@
         error.input.setAttribute("aria-invalid", "true");
       }
       showProblem(error.message, "error");
+      renderTom(null, null);
       return;
     }
 
@@ -424,6 +550,7 @@
     renderOutcome(data, inputs);
     renderWarnings(data);
     renderTables(data);
+    renderTom(data, { ...inputs, isCup: $("#is-cup").checked });
     resultsBody.classList.remove("is-empty", "is-stale");
     hasRendered = true;
 
@@ -472,6 +599,37 @@
     } catch (error) {
       // Ignore storage failures; theme still applies for current session.
     }
+  });
+
+  const tomInput = $("#tom-file");
+  const tomDrop = $("#tom-drop");
+  tomInput.addEventListener("change", () => {
+    loadTomFile(tomInput.files[0]);
+    tomInput.value = "";
+  });
+  tomDrop.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    tomDrop.classList.add("is-over");
+  });
+  tomDrop.addEventListener("dragleave", () => tomDrop.classList.remove("is-over"));
+  tomDrop.addEventListener("drop", (event) => {
+    event.preventDefault();
+    tomDrop.classList.remove("is-over");
+    loadTomFile(event.dataTransfer.files[0]);
+  });
+  $("#tom-summary").addEventListener("mousedown", (event) => {
+    if (event.target.closest("#tom-apply")) {
+      event.preventDefault();
+    }
+  });
+  $("#tom-summary").addEventListener("click", (event) => {
+    if (event.target.closest("#tom-apply")) {
+      applyTomCounts();
+    }
+  });
+  $("#tom-clear").addEventListener("click", () => {
+    tournament = null;
+    calculateAndRender();
   });
 
   loadTheme();
