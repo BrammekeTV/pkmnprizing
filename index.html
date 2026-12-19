@@ -7,9 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261028e">
-  <script src="calculator.js?v=20261028e" defer></script>
-  <script src="app.js?v=20261028e" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261219b">
+  <script src="calculator.js?v=20261219b" defer></script>
+  <script src="tom.js?v=20261219b" defer></script>
+  <script src="app.js?v=20261219b" defer></script>
 </head>
 <body>
   <header class="app-header">
@@ -38,6 +39,13 @@
               <input id="entry-fee" name="entry-fee" type="text" inputmode="decimal" value="15.00" required>
             </span>
           </label>
+          <label class="check field-wide">
+            <input id="is-cup" name="is-cup" type="checkbox">
+            <span>
+              <span class="field-label">League Cup</span>
+              <span class="hint">Met top-cut volgens het toernooihandboek</span>
+            </span>
+          </label>
         </div>
         <div class="division-grid" role="group" aria-label="Spelers en top-cut per divisie">
           <span aria-hidden="true"></span>
@@ -50,12 +58,17 @@
           <input id="players-seniors" name="players-seniors" type="number" inputmode="numeric" min="0" step="1" value="0" aria-labelledby="head-players head-seniors">
           <input id="players-juniors" name="players-juniors" type="number" inputmode="numeric" min="0" step="1" value="0" aria-labelledby="head-players head-juniors">
 
-          <span class="row-head" id="head-top-cut">Top-cut</span>
+          <span class="row-head" id="head-top-cut">Prijsplekken</span>
           <input id="top-cut-masters" name="top-cut-masters" type="number" inputmode="numeric" min="1" step="1" placeholder="auto" aria-labelledby="head-top-cut head-masters">
           <input id="top-cut-seniors" name="top-cut-seniors" type="number" inputmode="numeric" min="1" step="1" placeholder="auto" aria-labelledby="head-top-cut head-seniors">
           <input id="top-cut-juniors" name="top-cut-juniors" type="number" inputmode="numeric" min="1" step="1" placeholder="auto" aria-labelledby="head-top-cut head-juniors">
+
+          <span class="row-head cup-only" id="head-cup-cut">Top-cut</span>
+          <output class="cup-cell cup-only" id="cup-cut-masters" aria-labelledby="head-cup-cut head-masters">–</output>
+          <output class="cup-cell cup-only" id="cup-cut-seniors" aria-labelledby="head-cup-cut head-seniors">–</output>
+          <output class="cup-cell cup-only" id="cup-cut-juniors" aria-labelledby="head-cup-cut head-juniors">–</output>
         </div>
-        <p class="hint group-hint">Een divisie met minder dan 6 spelers wordt samengevoegd, zoals in het toernooihandboek (5.2.1): Juniors bij Seniors, Seniors bij Masters, of Masters bij Seniors als alleen Masters te klein is. Een lege top-cut wordt automatisch gekozen op aantal spelers.</p>
+        <p class="hint group-hint">Een divisie met minder dan 6 spelers wordt samengevoegd, zoals in het toernooihandboek (5.2.1): Juniors bij Seniors, Seniors bij Masters, of Masters bij Seniors als alleen Masters te klein is. Laat prijsplekken leeg om ze automatisch te kiezen. <span class="cup-only">Top-cut bij een Cup (handboek 5.5.6.1): geen bij 4–8 spelers, top 4 bij 9–20, top 8 bij 21 of meer.</span></p>
       </fieldset>
 
       <fieldset class="group">
@@ -72,7 +85,7 @@
           <label class="field">
             <span class="field-label">Deelnameprijs</span>
             <input id="participation-boosters" name="participation-boosters" type="number" inputmode="numeric" min="0" step="1" value="1" required>
-            <span class="hint">Boosters per speler buiten de top-cut</span>
+            <span class="hint">Boosters per speler buiten de prijsplekken</span>
           </label>
           <label class="field field-wide">
             <span class="field-label">Prijspakketten per plek</span>
@@ -92,21 +105,21 @@
           <label class="field">
             <span class="field-label">Minimum</span>
             <span class="input-affix suffix">
-              <input id="min-margin" name="min-margin" type="text" inputmode="decimal" value="30" required>
+              <input id="min-margin" name="min-margin" type="text" inputmode="decimal" value="10" required>
               <span class="affix" aria-hidden="true">%</span>
             </span>
           </label>
           <label class="field">
             <span class="field-label">Doel</span>
             <span class="input-affix suffix">
-              <input id="target-margin" name="target-margin" type="text" inputmode="decimal" value="30" required>
+              <input id="target-margin" name="target-margin" type="text" inputmode="decimal" value="15" required>
               <span class="affix" aria-hidden="true">%</span>
             </span>
           </label>
           <label class="field">
             <span class="field-label">Maximum</span>
             <span class="input-affix suffix">
-              <input id="max-margin" name="max-margin" type="text" inputmode="decimal" value="40" required>
+              <input id="max-margin" name="max-margin" type="text" inputmode="decimal" value="30" required>
               <span class="affix" aria-hidden="true">%</span>
             </span>
           </label>
@@ -148,6 +161,20 @@
         <div id="division-tables" class="division-tables"></div>
       </div>
     </section>
+
+    <aside class="panel tom" id="tom-panel" aria-labelledby="tom-heading">
+      <div class="panel-head">
+        <h2 id="tom-heading" class="panel-title">Spelers uit TOM</h2>
+        <button type="button" id="tom-clear" class="button quiet small" hidden>Wissen</button>
+      </div>
+      <label class="dropzone" id="tom-drop">
+        <input id="tom-file" type="file" accept=".tdf,.xml" class="sr-only">
+        <span class="dropzone-title" id="tom-drop-title">Upload je TOM-bestand</span>
+        <span class="hint" id="tom-drop-hint">Sleep het .tdf-bestand hierheen of klik om te kiezen. Sla het op in TOM na de laatste Swiss-ronde.</span>
+      </label>
+      <div id="tom-summary" class="tom-summary" hidden></div>
+      <div id="tom-lists"></div>
+    </aside>
   </main>
 </body>
 </html>
