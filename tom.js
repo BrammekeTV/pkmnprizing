@@ -155,7 +155,8 @@
     const winPct = (id) => {
       const record = get(id);
       const played = record.wins + record.losses + record.ties;
-      return played === 0 ? 0.25 : Math.max(0.25, record.wins / played);
+      // A draw counts as half a win, as in TOM's standings report.
+      return played === 0 ? 0.25 : Math.max(0.25, (record.wins + record.ties / 2) / played);
     };
     const average = (values) => (values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0);
 
